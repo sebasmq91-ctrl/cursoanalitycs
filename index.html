@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bitácora de Datos — Curso Intensivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E1420;
+  --bg-deep:#090D16;
+  --surface:#172236;
+  --surface-2:#1E2C45;
+  --line:#2A3B57;
+  --text:#EDEFF2;
+  --text-dim:#93A0B4;
+  --text-faint:#5E6C82;
+  --gold:#D9A441;
+  --gold-dim:#8A6B2E;
+  --teal:#3FA9A0;
+  --teal-dim:#28695F;
+  --danger:#C1554D;
+  --ok:#4CAF7D;
+  --radius:14px;
+  --serif:'Fraunces', serif;
+  --sans:'Inter', sans-serif;
+  --mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0; background:var(--bg); color:var(--text); font-family:var(--sans); overscroll-behavior-y:none;}
+body{
+  background-image: radial-gradient(circle at 15% 8%, rgba(217,164,65,0.07), transparent 40%),
+                     radial-gradient(circle at 85% 92%, rgba(63,169,160,0.06), transparent 45%);
+  min-height:100vh;
+  padding-bottom:78px;
+}
+.app{max-width:640px; margin:0 auto; min-height:100vh; position:relative;}
+
+/* ---------- HEADER ---------- */
+header.top{
+  padding:22px 20px 14px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg, var(--bg-deep), var(--bg));
+  position:sticky; top:0; z-index:20;
+}
+.brand{display:flex; flex-direction:column; gap:2px;}
+.brand .eyebrow{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--teal); font-weight:600;
+}
+.brand h1{
+  font-family:var(--serif); font-weight:600; font-size:20px; margin:0; letter-spacing:.01em;
+}
+.compass{width:46px; height:46px; position:relative; flex-shrink:0;}
+.compass svg{width:100%; height:100%; transform:rotate(-90deg);}
+.compass .pct{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family:var(--mono); font-size:11px; font-weight:600; color:var(--gold);
+}
+
+/* ---------- SCREENS ---------- */
+.screen{display:none; padding:20px 20px 30px; animation:fadeIn .25s ease;}
+.screen.active{display:block;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+/* ---------- HOME / ROADMAP ---------- */
+.hero-line{
+  font-family:var(--serif); font-style:italic; font-size:14.5px; color:var(--text-dim);
+  border-left:2px solid var(--gold-dim); padding-left:12px; margin:4px 0 24px;
+  line-height:1.55;
+}
+.section-label{
+  font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--text-faint); margin:0 0 12px; display:flex; align-items:center; gap:8px;
+}
+.section-label::after{content:''; flex:1; height:1px; background:var(--line);}
+
+.week-list{display:flex; flex-direction:column; gap:10px;}
+.week-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px 16px; display:flex; align-items:center; gap:14px; cursor:pointer;
+  transition:border-color .15s, transform .1s;
+}
+.week-card:active{transform:scale(.98);}
+.week-card.locked{opacity:.5;}
+.week-card.done{border-color:var(--teal-dim);}
+.week-coord{
+  font-family:var(--mono); font-size:11px; color:var(--gold); width:38px; flex-shrink:0;
+  border-right:1px solid var(--line); padding-right:12px; line-height:1.3;
+}
+.week-coord b{display:block; font-size:15px; color:var(--gold);}
+.week-info{flex:1; min-width:0;}
+.week-info h3{font-family:var(--serif); font-size:15.5px; font-weight:600; margin:0 0 2px;}
+.week-info p{font-size:12.5px; color:var(--text-dim); margin:0; line-height:1.4;}
+.week-status{font-size:18px; flex-shrink:0;}
+.soon-tag{
+  font-family:var(--mono); font-size:9.5px; color:var(--text-faint); border:1px solid var(--line);
+  padding:2px 6px; border-radius:5px; letter-spacing:.05em;
+}
+
+/* ---------- LESSON SCREEN ---------- */
+.lesson-header{margin-bottom:18px;}
+.lesson-header .crumb{font-family:var(--mono); font-size:10.5px; color:var(--teal); letter-spacing:.1em; text-transform:uppercase;}
+.lesson-header h2{font-family:var(--serif); font-size:23px; margin:6px 0 0; line-height:1.25;}
+
+.tabbar{display:flex; gap:6px; margin:18px 0 16px; overflow-x:auto; padding-bottom:2px;}
+.tabbar button{
+  font-family:var(--sans); font-size:12.5px; font-weight:600; color:var(--text-dim);
+  background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:7px 13px;
+  white-space:nowrap; cursor:pointer;
+}
+.tabbar button.active{background:var(--gold); color:var(--bg-deep); border-color:var(--gold);}
+
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px; margin-bottom:14px;
+}
+.card h4{font-family:var(--serif); font-size:16px; margin:0 0 10px; color:var(--gold);}
+.card p, .card li{font-size:14.5px; line-height:1.65; color:#DCE1EA; margin:0 0 10px;}
+.card ul, .card ol{padding-left:20px; margin:0 0 10px;}
+.formula{
+  font-family:var(--mono); background:var(--bg-deep); border:1px solid var(--line);
+  border-radius:8px; padding:12px 14px; margin:12px 0; font-size:14px; color:var(--teal);
+  overflow-x:auto; white-space:nowrap;
+}
+.applied-tag{
+  display:inline-block; font-family:var(--mono); font-size:10px; letter-spacing:.08em;
+  color:var(--teal); border:1px solid var(--teal-dim); padding:3px 8px; border-radius:6px; margin-bottom:8px;
+}
+
+/* ---------- INTRO EXAMPLES ---------- */
+.intro-card p{color:#DCE1EA;}
+.intro-ex{
+  display:flex; gap:12px; align-items:flex-start; padding:10px 0;
+  border-top:1px solid var(--line);
+}
+.intro-ex:first-of-type{border-top:none; padding-top:2px;}
+.intro-ex-icon{
+  font-size:20px; width:32px; height:32px; flex-shrink:0; display:flex; align-items:center;
+  justify-content:center; background:var(--bg-deep); border-radius:8px; border:1px solid var(--line);
+}
+.intro-ex b{font-size:14px; color:var(--text); display:block; margin-bottom:3px; font-family:var(--sans);}
+.intro-ex p{font-size:13px; margin:0; line-height:1.5; color:var(--text-dim);}
+
+/* ---------- TALLER (exercise) ---------- */
+.ex-block{margin-bottom:16px;}
+.ex-block p{color:#DCE1EA;}
+.ex-input{
+  width:100%; background:var(--bg-deep); border:1px solid var(--line); color:var(--text);
+  border-radius:8px; padding:10px 12px; font-family:var(--mono); font-size:14px; margin-top:8px;
+}
+.check-btn{
+  font-family:var(--sans); font-weight:600; font-size:13px; background:var(--teal-dim);
+  color:#EDEFF2; border:none; border-radius:8px; padding:9px 16px; margin-top:8px; cursor:pointer;
+}
+.feedback{font-size:13px; margin-top:8px; padding:9px 12px; border-radius:8px; display:none;}
+.feedback.ok{background:rgba(76,175,125,.12); color:var(--ok); display:block;}
+.feedback.bad{background:rgba(193,85,77,.12); color:var(--danger); display:block;}
+
+/* ---------- QUIZ ---------- */
+.q-block{margin-bottom:20px;}
+.q-num{font-family:var(--mono); font-size:11px; color:var(--gold); margin-bottom:6px; display:block;}
+.q-text{font-size:15px; font-weight:500; margin-bottom:10px; line-height:1.4;}
+.q-opt{
+  display:block; width:100%; text-align:left; background:var(--bg-deep); border:1px solid var(--line);
+  color:var(--text); padding:11px 13px; border-radius:9px; margin-bottom:7px; font-size:14px;
+  cursor:pointer; font-family:var(--sans);
+}
+.q-opt.selected{border-color:var(--gold);}
+.q-opt.correct{border-color:var(--ok); background:rgba(76,175,125,.1); color:var(--ok);}
+.q-opt.incorrect{border-color:var(--danger); background:rgba(193,85,77,.1); color:var(--danger);}
+.quiz-submit{
+  width:100%; background:var(--gold); color:var(--bg-deep); font-weight:700; font-size:14.5px;
+  border:none; border-radius:10px; padding:13px; margin-top:8px; cursor:pointer; font-family:var(--sans);
+}
+.quiz-result{
+  text-align:center; padding:20px; border-radius:var(--radius); background:var(--surface);
+  border:1px solid var(--line); margin-top:16px; display:none;
+}
+.quiz-result .score{font-family:var(--serif); font-size:34px; color:var(--gold); margin:6px 0;}
+
+.nav-buttons{display:flex; gap:10px; margin-top:22px;}
+.nav-buttons button{
+  flex:1; padding:13px; border-radius:10px; border:1px solid var(--line); background:var(--surface);
+  color:var(--text); font-weight:600; font-size:13.5px; cursor:pointer; font-family:var(--sans);
+}
+.nav-buttons button.primary{background:var(--teal-dim); border-color:var(--teal-dim); color:#EDEFF2;}
+.nav-buttons button:disabled{opacity:.35;}
+
+/* ---------- BOTTOM NAV ---------- */
+.bottom-nav{
+  position:fixed; bottom:0; left:0; right:0; background:var(--bg-deep); border-top:1px solid var(--line);
+  display:flex; z-index:30; max-width:640px; margin:0 auto;
+}
+.bottom-nav button{
+  flex:1; background:none; border:none; color:var(--text-faint); padding:11px 0 9px;
+  font-family:var(--sans); font-size:10.5px; display:flex; flex-direction:column; align-items:center; gap:4px;
+  cursor:pointer;
+}
+.bottom-nav button.active{color:var(--gold);}
+.bottom-nav svg{width:20px; height:20px;}
+
+@media(min-width:640px){ .app{border-left:1px solid var(--line); border-right:1px solid var(--line);} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="eyebrow">Bitácora de Datos</span>
+      <h1>Rumbo al Análisis</h1>
+    </div>
+    <div class="compass" id="compassWrap"></div>
+  </header>
+
+  <!-- ===================== HOME ===================== -->
+  <section class="screen active" id="screen-home">
+    <p class="hero-line">Doce semanas de travesía: de la estadística descriptiva al machine learning básico. Cada semana es una singladura — avanza a tu ritmo, pero no saltes tramos.</p>
+
+    <p class="section-label">¿Para qué sirve esto?</p>
+    <div class="card intro-card">
+      <h4>La idea en una frase</h4>
+      <p>Análisis de datos es simplemente <b>usar información pasada para tomar mejores decisiones futuras</b> — en vez de decidir por corazonada, decides con evidencia. Eso es todo. El resto son herramientas para hacerlo bien.</p>
+    </div>
+
+    <div class="card intro-card">
+      <h4>Ejemplos que ya vives todos los días</h4>
+      <div class="intro-ex">
+        <div class="intro-ex-icon">🎬</div>
+        <div><b>Netflix / Spotify</b><p>Analizan qué viste o escuchaste antes para predecir qué te va a gustar después. Es análisis de datos aplicado a tu propio comportamiento.</p></div>
+      </div>
+      <div class="intro-ex">
+        <div class="intro-ex-icon">🗺️</div>
+        <div><b>Google Maps</b><p>Sabe que a las 6pm hay trancón en cierta vía porque analizó miles de trayectos anteriores. No lo "adivina": lo calcula con datos históricos.</p></div>
+      </div>
+      <div class="intro-ex">
+        <div class="intro-ex-icon">🏥</div>
+        <div><b>Un médico</b><p>Cuando te dice "este síntoma normalmente indica X", está usando estadística: probabilidad basada en miles de casos anteriores parecidos al tuyo.</p></div>
+      </div>
+      <div class="intro-ex">
+        <div class="intro-ex-icon">⚽</div>
+        <div><b>Un técnico de fútbol</b><p>Decide la alineación viendo estadísticas de rendimiento de cada jugador en los últimos partidos, no solo "instinto".</p></div>
+      </div>
+    </div>
+
+    <div class="card intro-card">
+      <span class="applied-tag">EN TU DÍA A DÍA EN CREDIXPERTOS</span>
+      <h4>Dónde ya lo necesitas hoy</h4>
+      <div class="intro-ex">
+        <div class="intro-ex-icon">📊</div>
+        <div><b>Fijar metas realistas</b><p>Si le pones a Johana una meta basada en el mejor mes histórico (un outlier), la meta es injusta e inalcanzable. Con estadística sabes distinguir "un mes excepcional" de "el desempeño típico".</p></div>
+      </div>
+      <div class="intro-ex">
+        <div class="intro-ex-icon">🔍</div>
+        <div><b>Detectar problemas antes de que exploten</b><p>Si los cierres de una oficina aliada empiezan a desviarse mucho de lo normal (una desviación estándar alta), es una señal temprana de que algo cambió — antes de que se note "a ojo".</p></div>
+      </div>
+      <div class="intro-ex">
+        <div class="intro-ex-icon">💰</div>
+        <div><b>Decidir dónde invertir esfuerzo</b><p>Con probabilidad puedes calcular qué canal (IA vs. Natural, qué oficina, qué pagaduría) convierte mejor, y mover recursos hacia ahí con datos, no con intuición.</p></div>
+      </div>
+    </div>
+
+    <div class="card intro-card">
+      <h4>¿Y por qué empezar justo con la campana de Gauss?</h4>
+      <p>Porque es la base de casi todo lo demás: intervalos de confianza, pruebas de hipótesis, detección de outliers, machine learning. Una vez entiendes "qué es normal y qué se sale de lo normal" en un conjunto de datos, el resto del curso son variaciones sobre esa misma idea aplicadas a distintas herramientas (SQL, Python, modelos predictivos).</p>
+    </div>
+
+    <p class="section-label">Ruta de 12 semanas</p>
+    <div class="week-list" id="weekList"></div>
+  </section>
+
+  <!-- ===================== LESSON ===================== -->
+  <section class="screen" id="screen-lesson">
+    <div class="lesson-header">
+      <span class="crumb" id="lessonCrumb">SEMANA 1</span>
+      <h2 id="lessonTitle">—</h2>
+    </div>
+    <div class="tabbar">
+      <button class="tab-btn active" data-tab="teoria">Teoría</button>
+      <button class="tab-btn" data-tab="aplicado">Aplicado</button>
+      <button class="tab-btn" data-tab="taller">Taller</button>
+      <button class="tab-btn" data-tab="examen">Examen</button>
+    </div>
+    <div id="tabContent"></div>
+    <div class="nav-buttons">
+      <button id="prevLessonBtn">← Anterior</button>
+      <button id="nextLessonBtn" class="primary">Siguiente →</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-item active" data-screen="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg>
+    Ruta
+  </button>
+  <button class="nav-item" data-screen="lesson">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5a2.5 2.5 0 0 0 0 5H20"/></svg>
+    Estudiar
+  </button>
+</div>
+
+<script>
+/* ============================================================
+   CONTENIDO DEL CURSO
+   ============================================================ */
+const CURRICULUM = [
+{
+  id:1, coord:"S01", title:"Estadística Descriptiva", subtitle:"Cómo resumir datos con sentido",
+  status:"unlocked",
+  teoria: `
+    <div class="card">
+      <h4>1. ¿Qué es un dato y qué tipos existen?</h4>
+      <p>Un <b>dato</b> es cualquier valor observado o medido. En análisis de datos siempre trabajamos con dos grandes familias:</p>
+      <ul>
+        <li><b>Cualitativos (categóricos):</b> describen cualidades, no se miden con números que se puedan promediar. Ej: tipo de entidad (Banco / Financiera), estado CRM.</li>
+        <li><b>Cuantitativos:</b> se expresan en números y sí se pueden promediar, sumar, comparar.
+          <ul>
+            <li><b>Discretos:</b> valores contables, enteros. Ej: número de créditos cerrados en el mes.</li>
+            <li><b>Continuos:</b> pueden tomar cualquier valor dentro de un rango. Ej: monto de un crédito, tasa de interés.</li>
+          </ul>
+        </li>
+      </ul>
+      <p>Saber distinguir esto es el primer filtro antes de aplicar cualquier fórmula: no tiene sentido "promediar" tipos de entidad, pero sí montos.</p>
+    </div>
+    <div class="card">
+      <h4>2. Medidas de tendencia central</h4>
+      <p>Responden a la pregunta: "¿cuál es el valor típico de este conjunto de datos?"</p>
+      <p><b>Media (promedio):</b> suma de todos los valores dividida entre la cantidad de valores.</p>
+      <div class="formula">x̄ = (x₁ + x₂ + ... + xₙ) / n</div>
+      <p><b>Mediana:</b> el valor que queda exactamente en el centro cuando ordenas los datos de menor a mayor. Si hay un número par de datos, se promedian los dos centrales.</p>
+      <p><b>Moda:</b> el valor que más se repite.</p>
+      <p><b>¿Cuál usar?</b> La media es sensible a valores extremos (outliers); la mediana no. Si un asesor cierra un crédito gigante fuera de lo normal, la media del equipo se dispara — la mediana refleja mejor "lo típico".</p>
+    </div>
+    <div class="card">
+      <h4>3. Medidas de dispersión</h4>
+      <p>La tendencia central no basta: dos equipos pueden tener la misma media de cierres pero un desempeño muy distinto en consistencia.</p>
+      <p><b>Rango:</b> valor máximo menos valor mínimo. Simple, pero ignora todo lo que pasa en medio.</p>
+      <p><b>Varianza:</b> promedio de qué tan lejos está cada dato de la media, elevado al cuadrado (para que los signos no se cancelen).</p>
+      <div class="formula">σ² = Σ(xᵢ − x̄)² / n</div>
+      <p><b>Desviación estándar (σ):</b> raíz cuadrada de la varianza. Es la medida más usada porque queda en las mismas unidades que el dato original (ej: pesos, no "pesos al cuadrado").</p>
+      <div class="formula">σ = √σ²</div>
+      <p>Una σ baja significa datos consistentes, agrupados cerca de la media. Una σ alta significa datos dispersos, impredecibles.</p>
+    </div>
+    <div class="card">
+      <h4>4. La curva normal y la regla empírica (68-95-99.7)</h4>
+      <p>Muchos fenómenos naturales y de negocio (montos de crédito, tiempos de cierre, desempeño de un equipo grande) se distribuyen de forma aproximadamente simétrica alrededor de la media, formando la clásica <b>campana de Gauss</b>.</p>
+      <p>La regla empírica dice que, en una distribución normal:</p>
+      <ul>
+        <li>~68% de los datos caen dentro de ±1 desviación estándar de la media</li>
+        <li>~95% caen dentro de ±2 desviaciones estándar</li>
+        <li>~99.7% caen dentro de ±3 desviaciones estándar</li>
+      </ul>
+      <p>Esto es exactamente lo que viste en la imagen que me compartiste: 34.1% + 34.1% = 68%, sumando las dos franjas de 13.6% llegas a 95%, y con las de 2.1% llegas a 99.7%. Lo que quede fuera de ±2σ se suele tratar como <b>región de rechazo</b> o <b>valores atípicos</b> — datos anormalmente altos o bajos que merecen revisión aparte.</p>
+    </div>
+  `,
+  aplicado: `
+    <div class="card">
+      <span class="applied-tag">CASO CREDIXPERTOS</span>
+      <h4>Comisiones de 5 asesores en un mes</h4>
+      <p>Supón estos montos de comisión (en cientos de miles de pesos): <b>12, 14, 13, 12, 60</b>.</p>
+      <p><b>Media:</b> (12+14+13+12+60)/5 = 111/5 = <b>22.2</b></p>
+      <p><b>Mediana:</b> ordenando → 12,12,13,14,60 → el valor central es <b>13</b></p>
+      <p>¿Notas la diferencia? La media (22.2) está inflada por el asesor que cerró un crédito excepcionalmente grande (60). La <b>mediana (13)</b> representa mejor "lo que gana un asesor típico" ese mes.</p>
+      <p>Esto es clave cuando le reportas resultados a Jaiver o defines metas para Johana, Jessica o Lina: si usas solo el promedio, puedes fijar metas irreales basadas en un mes atípico.</p>
+    </div>
+    <div class="card">
+      <h4>Desviación estándar aplicada a seguimiento diario</h4>
+      <p>Si el número diario de cierres de tu equipo tiene una σ baja, significa que el flujo es predecible — puedes proyectar con confianza. Si la σ es alta, hay mucha variabilidad día a día (quizás por dependencia de pocos asesores o de una sola pagaduría), y ahí hay una oportunidad de diagnóstico: ¿por qué el negocio es tan irregular?</p>
+    </div>
+  `,
+  taller: `
+    <div class="card">
+      <h4>Taller — Semana 1</h4>
+      <div class="ex-block">
+        <p><b>1.</b> Estos son los cierres semanales de Credi-Digital en las últimas 5 semanas: 8, 10, 9, 7, 41. Calcula la media y la mediana. ¿Cuál representa mejor el desempeño típico? Escribe la mediana:</p>
+        <input class="ex-input" id="q1_1" placeholder="Escribe solo el número">
+        <button class="check-btn" onclick="checkEx('q1_1','9','fb1_1')">Verificar</button>
+        <div class="feedback" id="fb1_1"></div>
+      </div>
+      <div class="ex-block">
+        <p><b>2.</b> Con los mismos datos (8, 10, 9, 7, 41), la media es 15. ¿Qué valor está claramente actuando como valor atípico (outlier)?</p>
+        <input class="ex-input" id="q1_2" placeholder="Escribe solo el número">
+        <button class="check-btn" onclick="checkEx('q1_2','41','fb1_2')">Verificar</button>
+        <div class="feedback" id="fb1_2"></div>
+      </div>
+      <div class="ex-block">
+        <p><b>3.</b> Si la desviación estándar de los cierres mensuales del equipo de Finactiva es muy baja comparada con la de Alcira, ¿qué te dice eso sobre la consistencia de cada oficina? Escribe una frase con tu propia interpretación (no se califica automáticamente, es para tu bitácora personal).</p>
+        <input class="ex-input" id="q1_3" placeholder="Tu interpretación...">
+      </div>
+    </div>
+  `,
+  quiz:[
+    {q:"¿Cuál medida de tendencia central es más resistente a valores extremos (outliers)?", opts:["Media","Mediana","Rango"], correct:1},
+    {q:"En una distribución normal, ¿qué porcentaje de los datos cae dentro de ±1 desviación estándar de la media?", opts:["50%","68%","95%"], correct:1},
+    {q:"La varianza se calcula elevando al cuadrado las diferencias respecto a la media. ¿Por qué al cuadrado y no dejarlas simples?", opts:["Para que el resultado sea siempre entero","Para evitar que los signos positivos y negativos se cancelen entre sí","Porque así lo pide la ley estadística internacional"], correct:1},
+    {q:"5 asesores cierran: 3, 3, 3, 3, 20 créditos. La moda es:", opts:["20","3","No hay moda"], correct:1},
+    {q:"¿Qué mide la desviación estándar?", opts:["El valor más frecuente del conjunto","Qué tan dispersos están los datos respecto a la media","La diferencia entre el máximo y el mínimo"], correct:1},
+  ]
+},
+{
+  id:2, coord:"S02", title:"Probabilidad y Distribuciones", subtitle:"De la incertidumbre a la predicción",
+  status:"unlocked",
+  teoria: `
+    <div class="card">
+      <h4>1. Fundamentos de probabilidad</h4>
+      <p>La probabilidad mide qué tan posible es que ocurra un evento, en una escala de 0 (imposible) a 1 (seguro).</p>
+      <div class="formula">P(evento) = casos favorables / casos posibles</div>
+      <p>Dos conceptos clave que vas a usar todo el tiempo:</p>
+      <ul>
+        <li><b>Eventos independientes:</b> el resultado de uno no afecta al otro. Ej: que un cliente en Bogotá firme no afecta la probabilidad de que uno en Medellín firme.</li>
+        <li><b>Probabilidad condicional:</b> la probabilidad de un evento dado que ya sabemos que ocurrió otro. Se escribe P(A|B) — "probabilidad de A dado B". Ej: P(cierre | cliente es pensionado Colpensiones) puede ser distinta a la probabilidad general de cierre.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>2. Árboles de probabilidad</h4>
+      <p>Son la forma más intuitiva de visualizar probabilidades encadenadas — justo como el diagrama que viste en tu imagen (punto 3, "árbol de probabilidad"). Cada rama tiene una probabilidad, y para calcular la probabilidad de llegar a una hoja final, <b>multiplicas</b> las probabilidades del camino.</p>
+      <div class="formula">P(rama A → A₁) = P(A) × P(A₁|A)</div>
+    </div>
+    <div class="card">
+      <h4>3. Distribución binomial</h4>
+      <p>Se usa cuando tienes un evento con solo dos resultados posibles (éxito/fracaso) repetido varias veces de forma independiente. Ej: de 10 llamadas de radicación, ¿cuántas terminan en desembolso?</p>
+      <p>Parámetros clave: <b>n</b> (número de intentos), <b>p</b> (probabilidad de éxito en cada intento). El valor esperado de éxitos es simplemente n × p.</p>
+    </div>
+    <div class="card">
+      <h4>4. Distribución normal (repaso aplicado a probabilidad)</h4>
+      <p>Ya viste la campana de Gauss en la Semana 1 como herramienta descriptiva. Ahora la usamos para <b>predecir probabilidades</b>: si sabes la media y la desviación estándar de un proceso, puedes estimar qué tan probable es que un resultado futuro caiga en cierto rango.</p>
+    </div>
+    <div class="card">
+      <h4>5. Introducción a intervalos de confianza</h4>
+      <p>Un intervalo de confianza es un rango de valores donde, con cierto nivel de certeza (típicamente 95%), esperamos que caiga el valor real de una población, basándonos en una muestra. Es el punto 5 de tu imagen: <b>límite inferior — estimación — límite superior</b>. Lo profundizaremos con fórmulas completas en la Semana 5.</p>
+    </div>
+  `,
+  aplicado: `
+    <div class="card">
+      <span class="applied-tag">CASO CREDIXPERTOS</span>
+      <h4>Árbol de probabilidad de canal</h4>
+      <p>Supón que el 60% de los prospectos entran por canal IA y el 40% por canal Natural. De los que entran por IA, el 25% cierra. De los que entran por Natural, el 45% cierra (mayor tasa por relación directa del asesor).</p>
+      <p>P(IA y cierre) = 0.60 × 0.25 = <b>0.15</b> (15% del total de prospectos)</p>
+      <p>P(Natural y cierre) = 0.40 × 0.45 = <b>0.18</b> (18% del total)</p>
+      <p>Esto te dice que, aunque el canal Natural trae menos volumen, convierte proporcionalmente más — información valiosa para decidir dónde invertir esfuerzo comercial.</p>
+    </div>
+  `,
+  taller: `
+    <div class="card">
+      <h4>Taller — Semana 2</h4>
+      <div class="ex-block">
+        <p><b>1.</b> Si la probabilidad de que un lead radicado se desembolse es 0.3, y evalúas 4 leads independientes, ¿cuál es el número esperado de desembolsos? (n × p)</p>
+        <input class="ex-input" id="q2_1" placeholder="Número">
+        <button class="check-btn" onclick="checkEx('q2_1','1.2','fb2_1')">Verificar</button>
+        <div class="feedback" id="fb2_1"></div>
+      </div>
+      <div class="ex-block">
+        <p><b>2.</b> En un árbol de probabilidad, la rama "Oficina Bogotá" tiene P=0.5, y dentro de esa rama la sub-rama "Cierre" tiene P=0.2. ¿Cuál es la probabilidad conjunta de Bogotá-y-Cierre? (multiplica)</p>
+        <input class="ex-input" id="q2_2" placeholder="Número decimal, ej 0.1">
+        <button class="check-btn" onclick="checkEx('q2_2','0.1','fb2_2')">Verificar</button>
+        <div class="feedback" id="fb2_2"></div>
+      </div>
+    </div>
+  `,
+  quiz:[
+    {q:"P(A|B) se lee como:", opts:["Probabilidad de A o B","Probabilidad de A dado que ocurrió B","Probabilidad de A y B al mismo tiempo"], correct:1},
+    {q:"En un árbol de probabilidad, para hallar la probabilidad de llegar a una hoja final, las probabilidades del camino se:", opts:["Suman","Multiplican","Restan"], correct:1},
+    {q:"La distribución binomial se usa cuando cada intento tiene:", opts:["Infinitos resultados posibles","Solo dos resultados posibles (éxito/fracaso)","Resultados que dependen del clima"], correct:1},
+    {q:"Un intervalo de confianza del 95% significa, en términos simples:", opts:["Que el 95% de los datos son correctos","Un rango donde esperamos, con 95% de certeza, que caiga el valor real","Que hay 95% de error en la muestra"], correct:1},
+  ]
+},
+];
+
+// Semanas 3-12: roadmap (contenido a desarrollar en próximas sesiones)
+const ROADMAP_STUBS = [
+  {id:3, coord:"S03", title:"SQL desde Cero", subtitle:"Consultar y filtrar bases de datos reales"},
+  {id:4, coord:"S04", title:"SQL Intermedio", subtitle:"JOINs, agregaciones, subconsultas"},
+  {id:5, coord:"S05", title:"Inferencia Estadística", subtitle:"Intervalos de confianza y pruebas de hipótesis"},
+  {id:6, coord:"S06", title:"Chi-Cuadrado y ANOVA", subtitle:"Comparar grupos con rigor estadístico"},
+  {id:7, coord:"S07", title:"Python: Fundamentos", subtitle:"Sintaxis, estructuras de datos, lógica"},
+  {id:8, coord:"S08", title:"Python: Pandas", subtitle:"Limpieza y manipulación de datos reales"},
+  {id:9, coord:"S09", title:"Visualización de Datos", subtitle:"Matplotlib, storytelling visual, Power BI"},
+  {id:10, coord:"S10", title:"Regresión y Correlación", subtitle:"Modelar relaciones entre variables"},
+  {id:11, coord:"S11", title:"Machine Learning Básico", subtitle:"Clasificación, regresión, evaluación de modelos"},
+  {id:12, coord:"S12", title:"Proyecto Final", subtitle:"Caso integrador aplicado a Credixpertos"},
+];
+
+/* ============================================================
+   ESTADO Y PERSISTENCIA
+   ============================================================ */
+const STORAGE_KEY = "bitacora_datos_v1";
+function loadState(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {completedLessons:{}, quizScores:{}}; }
+  catch(e){ return {completedLessons:{}, quizScores:{}}; }
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+let state = loadState();
+
+let currentWeekIndex = 0;
+let currentTab = "teoria";
+let quizAnswers = {};
+
+/* ============================================================
+   RENDER: COMPASS PROGRESS
+   ============================================================ */
+function renderCompass(){
+  const total = CURRICULUM.length + ROADMAP_STUBS.length;
+  const done = Object.keys(state.completedLessons).length;
+  const pct = Math.round((done/total)*100);
+  const r = 18, c = 2*Math.PI*r;
+  const offset = c - (pct/100)*c;
+  document.getElementById('compassWrap').innerHTML = `
+    <svg viewBox="0 0 44 44">
+      <circle cx="22" cy="22" r="${r}" fill="none" stroke="#2A3B57" stroke-width="4"/>
+      <circle cx="22" cy="22" r="${r}" fill="none" stroke="#D9A441" stroke-width="4"
+        stroke-dasharray="${c}" stroke-dashoffset="${offset}" stroke-linecap="round"/>
+    </svg>
+    <div class="pct">${pct}%</div>
+  `;
+}
+
+/* ============================================================
+   RENDER: HOME / ROADMAP
+   ============================================================ */
+function renderHome(){
+  const list = document.getElementById('weekList');
+  list.innerHTML = '';
+  CURRICULUM.forEach((w, idx) => {
+    const doneCount = w.quiz ? (state.quizScores[w.id] ? 1 : 0) : 0;
+    const isDone = !!state.quizScores[w.id];
+    const div = document.createElement('div');
+    div.className = 'week-card' + (isDone ? ' done' : '');
+    div.innerHTML = `
+      <div class="week-coord">${w.coord}<b>${String(w.id).padStart(2,'0')}</b></div>
+      <div class="week-info"><h3>${w.title}</h3><p>${w.subtitle}</p></div>
+      <div class="week-status">${isDone ? '✅' : '📘'}</div>
+    `;
+    div.onclick = () => openLesson(idx);
+    list.appendChild(div);
+  });
+  ROADMAP_STUBS.forEach(w => {
+    const div = document.createElement('div');
+    div.className = 'week-card locked';
+    div.innerHTML = `
+      <div class="week-coord">${w.coord}<b>${String(w.id).padStart(2,'0')}</b></div>
+      <div class="week-info"><h3>${w.title}</h3><p>${w.subtitle}</p></div>
+      <div class="week-status"><span class="soon-tag">PRONTO</span></div>
+    `;
+    list.appendChild(div);
+  });
+  renderCompass();
+}
+
+/* ============================================================
+   RENDER: LESSON SCREEN
+   ============================================================ */
+function openLesson(idx){
+  currentWeekIndex = idx;
+  currentTab = "teoria";
+  showScreen('lesson');
+  renderLesson();
+}
+
+function renderLesson(){
+  const w = CURRICULUM[currentWeekIndex];
+  document.getElementById('lessonCrumb').textContent = `${w.coord} · SEMANA ${w.id}`;
+  document.getElementById('lessonTitle').textContent = w.title;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === currentTab));
+  renderTabContent();
+  document.getElementById('prevLessonBtn').disabled = currentWeekIndex === 0;
+  document.getElementById('nextLessonBtn').textContent = currentWeekIndex === CURRICULUM.length - 1 ? 'Finalizar ✓' : 'Siguiente →';
+}
+
+function renderTabContent(){
+  const w = CURRICULUM[currentWeekIndex];
+  const el = document.getElementById('tabContent');
+  if(currentTab === 'teoria') el.innerHTML = w.teoria;
+  else if(currentTab === 'aplicado') el.innerHTML = w.aplicado;
+  else if(currentTab === 'taller') el.innerHTML = w.taller;
+  else if(currentTab === 'examen') renderQuiz(w);
+}
+
+function renderQuiz(w){
+  quizAnswers = {};
+  const el = document.getElementById('tabContent');
+  let html = '<div class="card"><h4>Examen — Semana ' + w.id + '</h4>';
+  w.quiz.forEach((q, i) => {
+    html += `<div class="q-block">
+      <span class="q-num">PREGUNTA ${i+1} DE ${w.quiz.length}</span>
+      <div class="q-text">${q.q}</div>
+      <div id="qopts_${i}">`;
+    q.opts.forEach((o, j) => {
+      html += `<button class="q-opt" onclick="selectOpt(${i},${j})">${o}</button>`;
+    });
+    html += `</div></div>`;
+  });
+  html += `<button class="quiz-submit" onclick="submitQuiz(${w.id})">Calificar examen</button>
+    <div class="quiz-result" id="quizResult">
+      <div style="font-family:var(--mono); font-size:11px; color:var(--text-dim); letter-spacing:.1em;">RESULTADO</div>
+      <div class="score" id="scoreText">-</div>
+      <div id="scoreMsg" style="font-size:13px; color:var(--text-dim);"></div>
+    </div></div>`;
+  el.innerHTML = html;
+}
+
+function selectOpt(qIdx, optIdx){
+  quizAnswers[qIdx] = optIdx;
+  const wrap = document.getElementById('qopts_'+qIdx);
+  wrap.querySelectorAll('.q-opt').forEach((b, j) => b.classList.toggle('selected', j === optIdx));
+}
+
+function submitQuiz(weekId){
+  const w = CURRICULUM.find(x => x.id === weekId);
+  let correct = 0;
+  w.quiz.forEach((q, i) => {
+    const wrap = document.getElementById('qopts_'+i);
+    const buttons = wrap.querySelectorAll('.q-opt');
+    buttons.forEach((b, j) => {
+      b.classList.remove('correct','incorrect');
+      if(j === q.correct) b.classList.add('correct');
+      else if(j === quizAnswers[i] && j !== q.correct) b.classList.add('incorrect');
+    });
+    if(quizAnswers[i] === q.correct) correct++;
+  });
+  const pct = Math.round((correct/w.quiz.length)*100);
+  state.quizScores[weekId] = pct;
+  if(pct >= 60){ state.completedLessons[weekId] = true; }
+  saveState();
+  const resultBox = document.getElementById('quizResult');
+  resultBox.style.display = 'block';
+  document.getElementById('scoreText').textContent = correct + '/' + w.quiz.length;
+  document.getElementById('scoreMsg').textContent = pct >= 80 ? 'Excelente dominio del tema.' : pct >= 60 ? 'Aprobado — repasa lo que fallaste antes de avanzar.' : 'Por debajo del umbral. Vuelve a la teoría antes de continuar.';
+  resultBox.scrollIntoView({behavior:'smooth', block:'center'});
+  renderCompass();
+}
+
+function checkEx(inputId, correctVal, fbId){
+  const val = document.getElementById(inputId).value.trim();
+  const fb = document.getElementById(fbId);
+  if(val === correctVal){
+    fb.className = 'feedback ok'; fb.textContent = '✓ Correcto.';
+  } else {
+    fb.className = 'feedback bad'; fb.textContent = '✗ No exactamente — la respuesta esperada es ' + correctVal + '. Revisa el cálculo.';
+  }
+}
+
+/* ============================================================
+   NAVEGACIÓN
+   ============================================================ */
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
+  if(name === 'home') renderHome();
+}
+
+document.querySelectorAll('.nav-item').forEach(b => {
+  b.onclick = () => showScreen(b.dataset.screen);
+});
+
+document.querySelectorAll('.tab-btn').forEach(b => {
+  b.onclick = () => { currentTab = b.dataset.tab; renderLesson(); };
+});
+
+document.getElementById('prevLessonBtn').onclick = () => {
+  if(currentWeekIndex > 0){ currentWeekIndex--; currentTab = 'teoria'; renderLesson(); window.scrollTo(0,0); }
+};
+document.getElementById('nextLessonBtn').onclick = () => {
+  if(currentWeekIndex < CURRICULUM.length - 1){ currentWeekIndex++; currentTab = 'teoria'; renderLesson(); window.scrollTo(0,0); }
+  else { showScreen('home'); }
+};
+
+/* INIT */
+renderHome();
+</script>
+</body>
+</html>
